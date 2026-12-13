@@ -48,7 +48,7 @@
   <iframe id="app-frame" title="Jammin Juice Storefront" allow="payment"></iframe>
 
   <script>
-    const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhZqFPEm6jPGcZkZdc8MY3PxefC2tWIRgnqxms5L2UnaTGcmn6SXdPdzi-gAflcLQV/exec";
     // Forward query parameters (e.g. ?page=admin) to the Apps Script app
     const queryString = window.location.search;
     document.getElementById("app-frame").src = APPS_SCRIPT_URL + queryString;
