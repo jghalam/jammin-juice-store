@@ -107,43 +107,31 @@
     const isAdminPage = (params.get("page") || "").toLowerCase() === "admin";
 
     if (!isAdminPage) {
-      // Standard storefront: load immediately with zero Google Sign-In scripts
       frame.src = APPS_SCRIPT_URL + window.location.search;
     } else {
-      // Admin page: check for existing token or show Sign in with Google button
       const overlay = document.getElementById("admin-login-overlay");
-      const savedToken = sessionStorage.getItem("jj_admin_id_token");
+      overlay.style.display = "flex";
 
-      function launchAdminWithToken(token) {
-        sessionStorage.setItem("jj_admin_id_token", token);
-        overlay.style.display = "none";
-        frame.src = APPS_SCRIPT_URL + "?page=admin#token=" + encodeURIComponent(token);
-      }
-
-      if (savedToken) {
-        launchAdminWithToken(savedToken);
-      } else {
-        overlay.style.display = "flex";
-        const gsiScript = document.createElement("script");
-        gsiScript.src = "https://accounts.google.com/gsi/client";
-        gsiScript.async = true;
-        gsiScript.defer = true;
-        gsiScript.onload = () => {
-          google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: (res) => {
-              if (res && res.credential) {
-                launchAdminWithToken(res.credential);
-              }
+      const gsiScript = document.createElement("script");
+      gsiScript.src = "https://accounts.google.com/gsi/client";
+      gsiScript.async = true;
+      gsiScript.defer = true;
+      gsiScript.onload = () => {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (res) => {
+            if (res && res.credential) {
+              overlay.style.display = "none";
+              frame.src = APPS_SCRIPT_URL + "?page=admin&token=" + encodeURIComponent(res.credential);
             }
-          });
-          google.accounts.id.renderButton(
-            document.getElementById("gsi-btn-container"),
-            { theme: "filled_blue", size: "large", shape: "pill", width: 280 }
-          );
-        };
-        document.head.appendChild(gsiScript);
-      }
+          }
+        });
+        google.accounts.id.renderButton(
+          document.getElementById("gsi-btn-container"),
+          { theme: "filled_blue", size: "large", shape: "pill", width: 280 }
+        );
+      };
+      document.head.appendChild(gsiScript);
     }
   </script>
 </body>
