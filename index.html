@@ -26,6 +26,9 @@
   <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w128">
   <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w512">
 
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <style>
     html, body {
       margin: 0;
@@ -49,9 +52,59 @@
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhZqFPEm6jPGcZkZdc8MY3PxefC2tWIRgnqxms5L2UnaTGcmn6SXdPdzi-gAflcLQV/exec";
-    // Forward query parameters (e.g. ?page=admin) to the Apps Script app
+    const GOOGLE_CLIENT_ID = "993530230250-elkg49nf071g0djsingperrslok9mbvr.apps.googleusercontent.com";
+
+    const frame = document.getElementById("app-frame");
     const queryString = window.location.search;
-    document.getElementById("app-frame").src = APPS_SCRIPT_URL + queryString;
+    frame.src = APPS_SCRIPT_URL + queryString;
+
+    let cachedCredential = sessionStorage.getItem("jj_google_id_token") || "";
+
+    function sendTokenToFrame(token) {
+      if (token && frame.contentWindow) {
+        frame.contentWindow.postMessage({ type: "JJ_GOOGLE_TOKEN", token: token }, "*");
+      }
+    }
+
+    // Re-send token whenever the inner Apps Script iframe loads or navigates
+    frame.addEventListener("load", () => {
+      if (cachedCredential) sendTokenToFrame(cachedCredential);
+    });
+
+    // Respond if the iframe requests the token or signs out
+    window.addEventListener("message", (event) => {
+      if (!event.data) return;
+      if (event.data.type === "JJ_REQUEST_TOKEN" && cachedCredential) {
+        sendTokenToFrame(cachedCredential);
+      } else if (event.data.type === "JJ_SIGN_OUT") {
+        cachedCredential = "";
+        sessionStorage.removeItem("jj_google_id_token");
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.disableAutoSelect();
+        }
+      }
+    });
+
+    function handleCredentialResponse(response) {
+      if (response && response.credential) {
+        cachedCredential = response.credential;
+        sessionStorage.setItem("jj_google_id_token", cachedCredential);
+        sendTokenToFrame(cachedCredential);
+      }
+    }
+
+    window.addEventListener("load", () => {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleCredentialResponse,
+          auto_select: true,
+          cancel_on_tap_outside: false
+        });
+        // Silently checks if an authorized Google account is signed in
+        google.accounts.id.prompt();
+      }
+    });
   </script>
 </body>
 </html>
