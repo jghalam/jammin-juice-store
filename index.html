@@ -3,8 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jammin Juice - Caribbean Pepper Sauce</title>
+  <title>Jammin Juice — Caribbean Pepper Sauce</title>
+  <meta name="description" content="Small-batch homemade Caribbean pepper sauce straight from Grandma's kitchen. Browse flavors and order online.">
+
+  <!-- Open Graph / WhatsApp / iMessage / Facebook Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jammin Juice">
+  <meta property="og:url" content="https://www.jamminjuicecompany.com/">
+  <meta property="og:title" content="Jammin Juice — Caribbean Pepper Sauce">
+  <meta property="og:description" content="Small-batch homemade Caribbean pepper sauce straight from Grandma's kitchen. Order fresh bottles online.">
+  <meta property="og:image" content="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w1200">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="1200">
+
+  <!-- Twitter / X Large Preview Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jammin Juice — Caribbean Pepper Sauce">
+  <meta name="twitter:description" content="Small-batch homemade Caribbean pepper sauce straight from Grandma's kitchen. Order fresh bottles online.">
+  <meta name="twitter:image" content="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w1200">
+
+  <!-- Browser Tab Favicon & Apple Touch Icon -->
   <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w128">
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w512">
+
   <style>
     html, body {
       margin: 0;
@@ -27,7 +48,7 @@
   <iframe id="app-frame" title="Jammin Juice Storefront" allow="payment"></iframe>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhZqFPEm6jPGcZkZdc8MY3PxefC2tWIRgnqxms5L2UnaTGcmn6SXdPdzi-gAflcLQV/exec";
+    const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
     // Forward query parameters (e.g. ?page=admin) to the Apps Script app
     const queryString = window.location.search;
     document.getElementById("app-frame").src = APPS_SCRIPT_URL + queryString;
