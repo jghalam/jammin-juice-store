@@ -56,29 +56,19 @@
 
     const frame = document.getElementById("app-frame");
     const queryString = window.location.search;
-    frame.src = APPS_SCRIPT_URL + queryString;
-
     let cachedCredential = sessionStorage.getItem("jj_google_id_token") || "";
 
-    function sendTokenToFrame(token) {
-      if (token && frame.contentWindow) {
-        frame.contentWindow.postMessage({ type: "JJ_GOOGLE_TOKEN", token: token }, "*");
-      }
+    // Store token in iframe.name so nested Apps Script sandbox frames can always read it
+    if (cachedCredential) {
+      frame.name = "JJ_TOKEN:" + cachedCredential;
     }
+    frame.src = APPS_SCRIPT_URL + queryString;
 
-    // Re-send token whenever the inner Apps Script iframe loads or navigates
-    frame.addEventListener("load", () => {
-      if (cachedCredential) sendTokenToFrame(cachedCredential);
-    });
-
-    // Respond if the iframe requests the token or signs out
     window.addEventListener("message", (event) => {
-      if (!event.data) return;
-      if (event.data.type === "JJ_REQUEST_TOKEN" && cachedCredential) {
-        sendTokenToFrame(cachedCredential);
-      } else if (event.data.type === "JJ_SIGN_OUT") {
+      if (event.data && event.data.type === "JJ_SIGN_OUT") {
         cachedCredential = "";
         sessionStorage.removeItem("jj_google_id_token");
+        frame.name = "";
         if (window.google && google.accounts && google.accounts.id) {
           google.accounts.id.disableAutoSelect();
         }
@@ -86,10 +76,12 @@
     });
 
     function handleCredentialResponse(response) {
-      if (response && response.credential) {
+      if (response && response.credential && response.credential !== cachedCredential) {
         cachedCredential = response.credential;
         sessionStorage.setItem("jj_google_id_token", cachedCredential);
-        sendTokenToFrame(cachedCredential);
+        frame.name = "JJ_TOKEN:" + cachedCredential;
+        // Reload iframe with the new token attached to frame.name
+        frame.src = APPS_SCRIPT_URL + queryString;
       }
     }
 
@@ -101,7 +93,6 @@
           auto_select: true,
           cancel_on_tap_outside: false
         });
-        // Silently checks if an authorized Google account is signed in
         google.accounts.id.prompt();
       }
     });
