@@ -34,6 +34,7 @@
       height: 100%;
       overflow: hidden;
       background-color: #faf8f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     iframe {
       position: fixed;
@@ -42,15 +43,108 @@
       height: 100%;
       border: none;
     }
+    #admin-login-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #faf8f5;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .admin-card {
+      background: #fff;
+      padding: 36px 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    .admin-card img {
+      height: 90px;
+      width: auto;
+      margin-bottom: 12px;
+    }
+    .admin-card h2 {
+      margin: 0 0 8px;
+      color: #d9381e;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .admin-card p {
+      color: #555;
+      font-size: 0.95rem;
+      margin: 0 0 24px;
+    }
+    #gsi-btn-container {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+    }
   </style>
 </head>
 <body>
+  <!-- Shown ONLY on ?page=admin until Google Sign-In completes -->
+  <div id="admin-login-overlay">
+    <div class="admin-card">
+      <img src="https://drive.google.com/thumbnail?id=1wo-v7T3OjZ12i6mpZa1xQ8jafOvuaVjs&sz=w256" alt="Jammin Juice Logo">
+      <h2>Jammin Juice Admin</h2>
+      <p>Sign in with an authorized Google account to manage store inventory.</p>
+      <div id="gsi-btn-container"></div>
+    </div>
+  </div>
+
   <iframe id="app-frame" title="Jammin Juice Storefront" allow="payment"></iframe>
 
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzhZqFPEm6jPGcZkZdc8MY3PxefC2tWIRgnqxms5L2UnaTGcmn6SXdPdzi-gAflcLQV/exec";
-    const queryString = window.location.search;
-    document.getElementById("app-frame").src = APPS_SCRIPT_URL + queryString;
+    const GOOGLE_CLIENT_ID = "993530230250-elkg49nf071g0djsingperrslok9mbvr.apps.googleusercontent.com";
+
+    const frame = document.getElementById("app-frame");
+    const params = new URLSearchParams(window.location.search);
+    const isAdminPage = (params.get("page") || "").toLowerCase() === "admin";
+
+    if (!isAdminPage) {
+      // Standard storefront: load immediately with zero Google Sign-In scripts
+      frame.src = APPS_SCRIPT_URL + window.location.search;
+    } else {
+      // Admin page: check for existing token or show Sign in with Google button
+      const overlay = document.getElementById("admin-login-overlay");
+      const savedToken = sessionStorage.getItem("jj_admin_id_token");
+
+      function launchAdminWithToken(token) {
+        sessionStorage.setItem("jj_admin_id_token", token);
+        overlay.style.display = "none";
+        frame.src = APPS_SCRIPT_URL + "?page=admin#token=" + encodeURIComponent(token);
+      }
+
+      if (savedToken) {
+        launchAdminWithToken(savedToken);
+      } else {
+        overlay.style.display = "flex";
+        const gsiScript = document.createElement("script");
+        gsiScript.src = "https://accounts.google.com/gsi/client";
+        gsiScript.async = true;
+        gsiScript.defer = true;
+        gsiScript.onload = () => {
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: (res) => {
+              if (res && res.credential) {
+                launchAdminWithToken(res.credential);
+              }
+            }
+          });
+          google.accounts.id.renderButton(
+            document.getElementById("gsi-btn-container"),
+            { theme: "filled_blue", size: "large", shape: "pill", width: 280 }
+          );
+        };
+        document.head.appendChild(gsiScript);
+      }
+    }
   </script>
 </body>
 </html>
